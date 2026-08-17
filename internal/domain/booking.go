@@ -125,10 +125,13 @@ func (b *Booking) Transition(target BookingStatus, at time.Time) error {
 }
 
 // LockSpace moves the booking to space_locked and sets the deposit deadline
-// to four hours from the lock time.
+// to four hours from the lock time. The window is measured from the moment
+// space is locked — not from when the booking was originally submitted — so a
+// booking promoted off the waitlist (or after a cancellation) gets a fresh
+// window regardless of how long it sat in the queue.
 func (b *Booking) LockSpace(at time.Time) {
 	now := at
-	deadline := b.CreatedAt.Add(time.Duration(DepositDeadlineHours) * time.Hour)
+	deadline := at.Add(time.Duration(DepositDeadlineHours) * time.Hour)
 	b.Status = StatusSpaceLocked
 	b.SpaceLockedAt = &now
 	b.DepositDeadline = &deadline
