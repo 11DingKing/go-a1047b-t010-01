@@ -128,7 +128,7 @@ func (b *Booking) Transition(target BookingStatus, at time.Time) error {
 // to four hours from the lock time.
 func (b *Booking) LockSpace(at time.Time) {
 	now := at
-	deadline := b.CreatedAt.Add(time.Duration(DepositDeadlineHours) * time.Hour)
+	deadline := at.Add(time.Duration(DepositDeadlineHours) * time.Hour)
 	b.Status = StatusSpaceLocked
 	b.SpaceLockedAt = &now
 	b.DepositDeadline = &deadline
